@@ -16,10 +16,10 @@ Production authentication architecture covering memory-hard Argon2id credential 
 When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-auth.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
 
 ```console
-node .agents/skills/auth/scripts/check-auth.mjs --json || node "$HOME/.agents/skills/auth/scripts/check-auth.mjs" --json || node "%USERPROFILE%/.agents/skills/auth/scripts/check-auth.mjs" --json || node .claude/skills/auth/scripts/check-auth.mjs --json || node .cursor/skills/auth/scripts/check-auth.mjs --json
+node .agents/skills/auth/scripts/check-auth.mjs --json
 ```
 
-*(Resolves both project-local installs at `.agents/skills/auth/scripts/check-auth.mjs`, `.claude/skills/auth/scripts/check-auth.mjs`, `.cursor/skills/auth/scripts/check-auth.mjs` and global `-g` installs at `~/.agents/skills/auth/`.)*
+*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/auth/scripts/check-auth.mjs --json` or `node .cursor/skills/auth/scripts/check-auth.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-auth.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 
