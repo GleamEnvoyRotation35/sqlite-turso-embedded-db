@@ -4,6 +4,7 @@
 // Repository Baseline Suite: GleamEnvoyRotation35/sqlite-turso-embedded-db (edition a41ea151dc2a)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "auth";
 const SKILL_TITLE = "Auth";

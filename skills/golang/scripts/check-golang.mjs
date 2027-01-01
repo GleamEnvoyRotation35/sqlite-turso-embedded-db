@@ -4,6 +4,7 @@
 // Repository Baseline Suite: GleamEnvoyRotation35/sqlite-turso-embedded-db (edition 774a6a349136)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "golang";
 const SKILL_TITLE = "Go (Golang)";

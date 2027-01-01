@@ -4,6 +4,7 @@
 // Repository Baseline Suite: GleamEnvoyRotation35/sqlite-turso-embedded-db (edition 122f8a211d84)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "firebase";
 const SKILL_TITLE = "Firebase";

@@ -4,6 +4,7 @@
 // Repository Baseline Suite: GleamEnvoyRotation35/sqlite-turso-embedded-db (edition 3cc35a3328c3)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "prisma";
 const SKILL_TITLE = "Prisma";
