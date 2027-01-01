@@ -4,7 +4,7 @@ description: "Production Firebase and Cloud Firestore engineering enforcing defa
 license: MIT
 metadata:
   category: "Backend As A Service"
-  version: "2.4.5"
+  version: "2.4.0"
 ---
 
 # Firebase
@@ -21,6 +21,16 @@ Apply this skill when working on tasks involving:
 - Designing denormalized Firestore document hierarchies and composite indexes for query-matches-rules compliance
 - Verifying Security Rules behavior deterministically against the Firebase Emulator Suite (`@firebase/rules-unit-testing`)
 - Hardening Firebase Auth, App Check tokens enforcement, and idempotent Cloud Functions v2 Firestore triggers
+
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-firebase.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/firebase/scripts/check-firebase.mjs --json || node .claude/skills/firebase/scripts/check-firebase.mjs --json || node .cursor/skills/firebase/scripts/check-firebase.mjs --json
+```
+
+*(Automatically resolves whether the skill is installed at `.agents/skills/firebase/scripts/check-firebase.mjs`, `.claude/skills/firebase/scripts/check-firebase.mjs`, or `.cursor/skills/firebase/scripts/check-firebase.mjs`.)*
 
 ## Architecture & Implementation Rules
 
