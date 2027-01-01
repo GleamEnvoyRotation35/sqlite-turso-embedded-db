@@ -11,6 +11,16 @@ metadata:
 
 Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA.
 
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-auth.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/auth/scripts/check-auth.mjs --json || node "$HOME/.agents/skills/auth/scripts/check-auth.mjs" --json || node "%USERPROFILE%/.agents/skills/auth/scripts/check-auth.mjs" --json || node .claude/skills/auth/scripts/check-auth.mjs --json || node .cursor/skills/auth/scripts/check-auth.mjs --json
+```
+
+*(Resolves both project-local installs at `.agents/skills/auth/scripts/check-auth.mjs`, `.claude/skills/auth/scripts/check-auth.mjs`, `.cursor/skills/auth/scripts/check-auth.mjs` and global `-g` installs at `~/.agents/skills/auth/`.)*
+
 ## When to Use
 
 Apply this skill when working on tasks involving:
@@ -21,16 +31,6 @@ Apply this skill when working on tasks involving:
 - Implementing Argon2id passwords verification with uniform timing across unknown-user and wrong-passwords paths
 - Building step-up MFA (`mfa_verified_at`) gates for destructive billing, API key, or security settings mutations
 - Hardening session cookies with `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, and CSRF tokens binding
-
-## Workspace & Compiler Baseline Check (Step 1)
-
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-auth.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
-
-```console
-node .agents/skills/auth/scripts/check-auth.mjs --json || node .claude/skills/auth/scripts/check-auth.mjs --json || node .cursor/skills/auth/scripts/check-auth.mjs --json
-```
-
-*(Automatically resolves whether the skill is installed at `.agents/skills/auth/scripts/check-auth.mjs`, `.claude/skills/auth/scripts/check-auth.mjs`, or `.cursor/skills/auth/scripts/check-auth.mjs`.)*
 
 ## Architecture & Implementation Rules
 
