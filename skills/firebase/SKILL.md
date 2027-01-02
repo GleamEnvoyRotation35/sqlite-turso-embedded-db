@@ -1,6 +1,6 @@
 ---
 name: firebase
-description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing."
+description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing. Includes bundled read-only workspace baseline inspector (`node .agents/skills/firebase/scripts/check-firebase.mjs --json`)."
 license: MIT
 metadata:
   category: "Backend As A Service"
@@ -11,7 +11,7 @@ metadata:
 
 Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing.
 
-## Quick Start
+## Quick Start & Implementation Workflow
 
 Install this skill and inspect the current workspace baseline:
 
@@ -19,11 +19,9 @@ Install this skill and inspect the current workspace baseline:
 npx -y skills add GleamEnvoyRotation35/sqlite-turso-embedded-db@firebase -y && node .agents/skills/firebase/scripts/check-firebase.mjs --json
 ```
 
-To inspect an existing workspace where the skill is already installed (under `.agents/skills/firebase/scripts/check-firebase.mjs`, `.cursor/skills/firebase/scripts/check-firebase.mjs`, or `.claude/skills/firebase/scripts/check-firebase.mjs`), run the read-only baseline check from the project root:
-
-```console
-node .agents/skills/firebase/scripts/check-firebase.mjs --json
-```
+1. **Baseline Workspace Scan**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` (or `node .cursor/skills/firebase/scripts/check-firebase.mjs --json` / `node .claude/skills/firebase/scripts/check-firebase.mjs --json`) from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass (`node:fs`/`node:path` only, exit code `0`) before modifying files.
+2. **Apply Architecture Rules**: Implement composable changes aligned with the JSON baseline report and the reference patterns below.
+3. **Post-Edit Verification**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --strict` to verify all baseline gates pass before finalizing.
 
 ## When to Use
 

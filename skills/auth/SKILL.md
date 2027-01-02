@@ -1,6 +1,6 @@
 ---
 name: auth
-description: "Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA."
+description: "Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA. Includes bundled read-only workspace baseline inspector (`node .agents/skills/auth/scripts/check-auth.mjs --json`)."
 license: MIT
 metadata:
   category: "Auth Identity And Security"
@@ -11,7 +11,7 @@ metadata:
 
 Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA.
 
-## Quick Start
+## Quick Start & Implementation Workflow
 
 Install this skill and inspect the current workspace baseline:
 
@@ -19,11 +19,9 @@ Install this skill and inspect the current workspace baseline:
 npx -y skills add GleamEnvoyRotation35/sqlite-turso-embedded-db@auth -y && node .agents/skills/auth/scripts/check-auth.mjs --json
 ```
 
-To inspect an existing workspace where the skill is already installed (under `.agents/skills/auth/scripts/check-auth.mjs`, `.cursor/skills/auth/scripts/check-auth.mjs`, or `.claude/skills/auth/scripts/check-auth.mjs`), run the read-only baseline check from the project root:
-
-```console
-node .agents/skills/auth/scripts/check-auth.mjs --json
-```
+1. **Baseline Workspace Scan**: Run `node .agents/skills/auth/scripts/check-auth.mjs --json` (or `node .cursor/skills/auth/scripts/check-auth.mjs --json` / `node .claude/skills/auth/scripts/check-auth.mjs --json`) from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass (`node:fs`/`node:path` only, exit code `0`) before modifying files.
+2. **Apply Architecture Rules**: Implement composable changes aligned with the JSON baseline report and the reference patterns below.
+3. **Post-Edit Verification**: Run `node .agents/skills/auth/scripts/check-auth.mjs --strict` to verify all baseline gates pass before finalizing.
 
 ## When to Use
 
