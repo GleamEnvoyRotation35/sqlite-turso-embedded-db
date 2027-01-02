@@ -4,7 +4,7 @@ description: "Production Firebase and Cloud Firestore engineering enforcing defa
 license: MIT
 metadata:
   category: "Backend As A Service"
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # Firebase

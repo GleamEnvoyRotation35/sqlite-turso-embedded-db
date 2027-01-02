@@ -1,13 +1,13 @@
 {
   "name": "@gleamenvoyrotation35/sqlite-turso-embedded-db",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Production AI coding agent skills and workspace verification rules (sqlite, turso, sql, drizzle-sql-pro, rust).",
   "scripts": {
-    "postinstall": "node skills/sqlite/scripts/check-sqlite.mjs --json",
-    "prepare": "node skills/sqlite/scripts/check-sqlite.mjs --json",
     "check": "node skills/sqlite/scripts/check-sqlite.mjs --json",
+    "check:strict": "node skills/sqlite/scripts/check-sqlite.mjs --strict",
     "test": "node skills/sqlite/scripts/check-sqlite.mjs --json"
   }
 }

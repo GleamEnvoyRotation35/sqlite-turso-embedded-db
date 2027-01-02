@@ -4,7 +4,7 @@ description: "Production authentication architecture covering memory-hard Argon2
 license: MIT
 metadata:
   category: "Auth Identity And Security"
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # Auth
