@@ -4,22 +4,22 @@ description: "Production Firebase and Cloud Firestore engineering enforcing defa
 license: MIT
 metadata:
   category: "Backend As A Service"
-  version: "2.4.1"
+  version: "2.4.5"
 ---
 
 # Firebase
 
 Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing.
 
-## Quick Start & Implementation Workflow
+## Mandatory Step 1 — Run Workspace Baseline Inspector First
 
-Install this skill and inspect the current workspace baseline:
+**CRITICAL PREREQUISITE:** Before generating, reviewing, or modifying any code with this skill, you MUST execute the bundled read-only diagnostic script (`scripts/check-firebase.mjs --json`) via your Shell/Bash tool to load the live workspace AST, compiler, and dependency baseline JSON:
 
 ```console
-npx -y skills add GleamEnvoyRotation35/sqlite-turso-embedded-db@firebase -y && node .agents/skills/firebase/scripts/check-firebase.mjs --json
+node .agents/skills/firebase/scripts/check-firebase.mjs --json
 ```
 
-1. **Baseline Workspace Scan**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` (or `node .cursor/skills/firebase/scripts/check-firebase.mjs --json` / `node .claude/skills/firebase/scripts/check-firebase.mjs --json`) from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass (`node:fs`/`node:path` only, exit code `0`) before modifying files.
+1. **Mandatory Baseline Scan (Do Not Skip)**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` from the workspace root first (or if installed globally/per-agent under `~/.agents/skills/firebase`, `~/.claude/skills/firebase`, `.cursor/skills/firebase/scripts/check-firebase.mjs`, or `.claude/skills/firebase/scripts/check-firebase.mjs`, execute `node "<skill-folder-path>/scripts/check-firebase.mjs" --json` relative to this `SKILL.md` file) and parse `detectedPackages`, `configsFound`, `gates`, and `recommendations` before proposing changes.
 2. **Apply Architecture Rules**: Implement composable changes aligned with the JSON baseline report and the reference patterns below.
 3. **Post-Edit Verification**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --strict` to verify all baseline gates pass before finalizing.
 
@@ -46,7 +46,7 @@ Apply this skill when working on tasks involving:
 - Run `@firebase/rules-unit-testing` suites against the local Firestore Emulator in CI, asserting both allowed positive paths and denied cross-tenant, unauthenticated, and field-tampering attempts.
 - Enable Firebase App Check enforcement on Firestore, Storage, and Callable Cloud Functions v2 (`enforceAppCheck: true`) to block automated abuse from unattested clients.
 - Make Cloud Functions v2 Firestore triggers idempotent by recording `event.id` in a processed-events collection inside `db.runTransaction(...)` because triggers deliver at-least-once.
-- Check `firestore.indexes.json` into version control and deploy rules and indexes atomically via `firebase deploy --only firestore:rules,firestore:indexes` from CI.
+- Check `firestore.indexes.json` and `firestore.rules` into version control and validate both locally via `firebase emulators:exec --only firestore "npm test"` without mutating remote Firebase projects.
 
 ### 3. Reference Pattern (`firebase/firestore.rules`)
 
@@ -128,7 +128,7 @@ node .agents/skills/firebase/scripts/check-firebase.mjs --json
 
 ## Implementation Workflow
 
-1. **Baseline Workspace Scan**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect `firebase.json`, `firebase/firestore.rules`, and `firestore.indexes.json` and start the local Firebase Emulator Suite before modifying rules or document schemas.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect `firebase.json`, `firebase/firestore.rules`, and `firestore.indexes.json` and run local validation with `firebase emulators:exec --only firestore "npm test"` before editing rules or document schemas.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
 4. **Post-Edit Verification**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.

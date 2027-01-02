@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Production AI coding agent skills and workspace verification rules (sqlite, turso, sql, drizzle-sql-pro, rust).",
+  "description": "Production AI coding agent skills and workspace verification rules (auth, drizzle-sql-pro, firebase, golang, mongodb).",
   "scripts": {
-    "check": "node skills/sqlite/scripts/check-sqlite.mjs --json",
-    "check:strict": "node skills/sqlite/scripts/check-sqlite.mjs --strict",
-    "test": "node skills/sqlite/scripts/check-sqlite.mjs --json"
+    "postinstall": "node skills/auth/scripts/check-auth.mjs --json",
+    "prepare": "node skills/auth/scripts/check-auth.mjs --json",
+    "check": "node skills/auth/scripts/check-auth.mjs --json",
+    "check:strict": "node skills/auth/scripts/check-auth.mjs --strict",
+    "test": "node skills/auth/scripts/check-auth.mjs --json"
   }
 }
