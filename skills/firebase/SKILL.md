@@ -1,6 +1,6 @@
 ---
 name: firebase
-description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing."
+description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing (run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "Backend As A Service"

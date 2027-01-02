@@ -1,6 +1,6 @@
 ---
 name: auth
-description: "Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA."
+description: "Production authentication architecture covering memory-hard Argon2id credential hashing, SHA-256 hashed opaque session cookies, mandatory post-login session rotation, dual idle/absolute TTLs, and step-up MFA (run `node .agents/skills/auth/scripts/check-auth.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "Auth Identity And Security"
