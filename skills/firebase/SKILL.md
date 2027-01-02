@@ -1,6 +1,6 @@
 ---
 name: firebase
-description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing (run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` first to inspect workspace baseline)"
+description: "Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing."
 license: MIT
 metadata:
   category: "Backend As A Service"
@@ -11,15 +11,19 @@ metadata:
 
 Production Firebase and Cloud Firestore engineering enforcing default-deny Security Rules v2, verified custom-claim tenant isolation, immutable field diff validation, and Emulator Suite unit testing.
 
-## Workspace & Compiler Baseline Check (Step 1)
+## Quick Start
 
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-firebase.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+Install this skill and inspect the current workspace baseline:
+
+```console
+npx -y skills add GleamEnvoyRotation35/sqlite-turso-embedded-db@firebase -y && node .agents/skills/firebase/scripts/check-firebase.mjs --json
+```
+
+To inspect an existing workspace where the skill is already installed (under `.agents/skills/firebase/scripts/check-firebase.mjs`, `.cursor/skills/firebase/scripts/check-firebase.mjs`, or `.claude/skills/firebase/scripts/check-firebase.mjs`), run the read-only baseline check from the project root:
 
 ```console
 node .agents/skills/firebase/scripts/check-firebase.mjs --json
 ```
-
-*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/firebase/scripts/check-firebase.mjs --json` or `node .cursor/skills/firebase/scripts/check-firebase.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-firebase.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 
