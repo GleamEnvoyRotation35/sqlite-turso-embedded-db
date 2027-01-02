@@ -29,26 +29,26 @@ node .agents/skills/auth/scripts/check-auth.mjs --json
 
 Apply this skill when working on tasks involving:
 
-- Designing server-side opaque session management storing only SHA-256 tokens digests at rest
-- Preventing session fixation by rotating session identifiers on login, passwords change, and MFA elevation
+- Designing server-side opaque session management storing only SHA-256 token digests at rest
+- Preventing session fixation by rotating session identifiers on login, password change, and MFA elevation
 - Enforcing dual sliding idle TTL and hard absolute session expiration windows with instant revocation
-- Implementing Argon2id passwords verification with uniform timing across unknown-user and wrong-passwords paths
+- Implementing Argon2id password verification with uniform timing across unknown-user and wrong-password paths
 - Building step-up MFA (`mfa_verified_at`) gates for destructive billing, API key, or security settings mutations
-- Hardening session cookies with `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, and CSRF tokens binding
+- Hardening session cookies with `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, and CSRF token binding
 
 ## Architecture & Implementation Rules
 
-### 1. Memory-Hard passwords Hygiene & Opaque Session Storage
+### 1. Memory-Hard Password Hygiene & Opaque Session Storage
 - Hash passwords exclusively with Argon2id (e.g., `time_cost >= 2`, `memory_cost >= 19456 KiB`, `parallelism = 1`) or scrypt, automatically re-hashing on login when parameters upgrade; never use SHA-256, MD5, or unsalted hashes for passwords.
 - Prevent account-enumeration timing oracles by running a dummy Argon2id verification when an account lookup misses and returning identical generic failure messages and HTTP statuses.
-- Generate opaque session tokens with `secrets.token_urlsafe(32)` (>= 256 bits entropy) and persist only `hashlib.sha256(tokens).hexdigest()` in the database or Redis so a read-only database dump cannot hijack live sessions.
+- Generate opaque session tokens with `secrets.token_urlsafe(32)` (>= 256 bits entropy) and persist only `hashlib.sha256(token).hexdigest()` in the database or Redis so a read-only database dump cannot hijack live sessions.
 - Deliver browser session tokens exclusively in `__Host-sid` cookies marked `HttpOnly; Secure; SameSite=Lax; Path=/` — never in `localStorage`, URL query strings, or response bodies logged by proxies.
 
 ### 2. Session Rotation, Dual Expiration & Step-Up Re-Authentication
-- Rotate the session identifier atomically on every authentication event (`login`, `MFA verify`, `role change`) and immediately invalidate the pre-auth session tokens to neutralize session fixation.
+- Rotate the session identifier atomically on every authentication event (`login`, `MFA verify`, `role change`) and immediately invalidate the pre-auth session token to neutralize session fixation.
 - Enforce both a sliding idle timeout (`IDLE_TTL_SECONDS`, e.g., 30 minutes) and a non-extendable absolute lifetime (`ABSOLUTE_TTL_SECONDS`, e.g., 8 hours) checked on every authenticated request.
-- Revoke all active sessions for a principal (`revoke_all_for_user`) atomically upon passwords reset, email change, MFA factor removal, or admin account suspension.
-- Require fresh step-up verification (`mfa_verified_at` within the last 10 minutes) before allowing API secrets creation, payout destination updates, or account deletion.
+- Revoke all active sessions for a principal (`revoke_all_for_user`) atomically upon password reset, email change, MFA factor removal, or admin account suspension.
+- Require fresh step-up verification (`mfa_verified_at` within the last 10 minutes) before allowing API secret creation, payout destination updates, or account deletion.
 
 ### 3. Reference Pattern (`src/auth/session_manager.py`)
 
@@ -64,7 +64,7 @@ STEP_UP_MAX_AGE_SECONDS = 600
 DUMMY_ARGON2ID_HASH = "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHR2YWx1ZQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG"
 
 class PasswordHasher(Protocol):
-    def verify(self, password_hash: str, passwords: str) -> bool: ...
+    def verify(self, password_hash: str, password: str) -> bool: ...
     def check_needs_rehash(self, password_hash: str) -> bool: ...
 
 @dataclasses.dataclass(frozen=True)
@@ -127,27 +127,27 @@ def verify_csrf_and_step_up(record: SessionRecord, provided_csrf: str, *, requir
 
 ## Auth Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing Auth modules, use the bundled read-only workspace inspector to inspect `pyproject.toml`, `requirements.txt`, target `*.py` files, and Auth architectural gates (`csprngTokenAndSha256ServerHash`, `dualIdleAndAbsoluteTtlEnforcement`, `sessionRotationAndStepUpMfaCsrfCheck`, `noWeakRandomOrPlaintextSessionStoreHygiene`) before modifying files:
+When implementing, refactoring, or auditing Auth modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `pyproject.toml`, `requirements.txt`, target `*.py` files, and Auth architectural gates (`csprngTokenAndSha256ServerHash`, `dualIdleAndAbsoluteTtlEnforcement`, `sessionRotationAndStepUpMfaCsrfCheck`, `noWeakRandomOrPlaintextSessionStoreHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/auth/scripts/check-auth.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/auth` or `.claude/skills/auth`, run the corresponding `scripts/check-auth.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/auth`, `.claude/skills/auth`, `.windsurf/skills/auth`, or `skills/auth`, replace `.agents/skills/auth` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`authSessionPyprojectReady`, `targetFilesFound`, `csprngTokenAndSha256ServerHash`, `dualIdleAndAbsoluteTtlEnforcement`, `sessionRotationAndStepUpMfaCsrfCheck`, `noWeakRandomOrPlaintextSessionStoreHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`authSessionPyprojectReady`, `targetFilesFound`, `csprngTokenAndSha256ServerHash`, `dualIdleAndAbsoluteTtlEnforcement`, `sessionRotationAndStepUpMfaCsrfCheck`, `noWeakRandomOrPlaintextSessionStoreHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `authSessionPyprojectReady`, `targetFilesFound`, `csprngTokenAndSha256ServerHash`, `dualIdleAndAbsoluteTtlEnforcement`, `sessionRotationAndStepUpMfaCsrfCheck`, or `noWeakRandomOrPlaintextSessionStoreHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved Auth manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect passwords hashing parameters, session store schema, cookie attributes, and privilege-elevation routes before modifying authentication flows. Run `node .agents/skills/auth/scripts/check-auth.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/auth/scripts/check-auth.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect password hashing parameters, session store schema, cookie attributes, and privilege-elevation routes before modifying authentication flows.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/auth/scripts/check-auth.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/auth/scripts/check-auth.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 

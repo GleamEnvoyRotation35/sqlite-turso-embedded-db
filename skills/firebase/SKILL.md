@@ -34,13 +34,13 @@ Apply this skill when working on tasks involving:
 - Preventing privilege escalation by locking role, billing tier, and audit timestamps to Admin SDK / Cloud Functions only
 - Designing denormalized Firestore document hierarchies and composite indexes for query-matches-rules compliance
 - Verifying Security Rules behavior deterministically against the Firebase Emulator Suite (`@firebase/rules-unit-testing`)
-- Hardening Firebase Auth, App Check tokens enforcement, and idempotent Cloud Functions v2 Firestore triggers
+- Hardening Firebase Auth, App Check token enforcement, and idempotent Cloud Functions v2 Firestore triggers
 
 ## Architecture & Implementation Rules
 
 ### 1. Default-Deny Firestore Security Rules & Custom Claim Isolation
 - Pin `rules_version = '2';` at the top of `firestore.rules` and terminate the root scope with an explicit `match /{document=**} { allow read, write: if false; }` fallback so no new collection ships open by accident.
-- Authenticate every rule via `request.auth != null` and bind multi-tenant reads/writes to cryptographically signed custom claims (`request.auth.tokens.org_id == orgId`) rather than client-writable profile fields.
+- Authenticate every rule via `request.auth != null` and bind multi-tenant reads/writes to cryptographically signed custom claims (`request.auth.token.org_id == orgId`) rather than client-writable profile fields.
 - Validate every `create` and `update` against an explicit key allowlist (`request.resource.data.keys().hasOnly(...)`), strict field types (`is string`, `is int`, `is timestamp`), and bounded string lengths.
 - Enforce immutability on `orgId`, `createdBy`, and `createdAt` during updates using `resource.data.diff(request.resource.data).affectedKeys().hasOnly([...])` so clients cannot rewrite ownership or audit history.
 
@@ -57,17 +57,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
-      return request.auth != null && request.auth.tokens.email_verified == true;
+      return request.auth != null && request.auth.token.email_verified == true;
     }
 
     function belongsToOrg(orgId) {
-      return isSignedIn() && request.auth.tokens.org_id == orgId;
+      return isSignedIn() && request.auth.token.org_id == orgId;
     }
 
     function hasRole(orgId, allowedRoles) {
       return belongsToOrg(orgId)
-        && request.auth.tokens.role is string
-        && allowedRoles.hasAny([request.auth.tokens.role]);
+        && request.auth.token.role is string
+        && allowedRoles.hasAny([request.auth.token.role]);
     }
 
     function validTaskPayload(data, orgId) {
@@ -94,7 +94,7 @@ service cloud.firestore {
         && validTaskPayload(request.resource.data, orgId)
         && resource.data.diff(request.resource.data).affectedKeys()
              .hasOnly(['title', 'status', 'assigneeUid', 'updatedAt'])
-        && (request.auth.tokens.role == 'admin' || resource.data.createdBy == request.auth.uid);
+        && (request.auth.token.role == 'admin' || resource.data.createdBy == request.auth.uid);
 
       allow delete: if hasRole(orgId, ['admin']);
     }
@@ -113,27 +113,27 @@ service cloud.firestore {
 
 ## Firebase Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing Firebase modules, use the bundled read-only workspace inspector to inspect `firebase/firestore.rules`, `firestore.rules`, `firebase.json`, target `*.rules` files, and Firebase architectural gates (`rulesVersion2AndVerifiedOrgClaimHelpers`, `hasOnlySchemaAndAffectedKeysDiffGuard`, `readOnlyAuditLogsAndRootDefaultDeny`, `noOpenWildcardAllowReadWriteTrueInFirestoreHygiene`) before modifying files:
+When implementing, refactoring, or auditing Firebase modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `firebase/firestore.rules`, `firestore.rules`, `firebase.json`, target `*.rules` files, and Firebase architectural gates (`rulesVersion2AndVerifiedOrgClaimHelpers`, `hasOnlySchemaAndAffectedKeysDiffGuard`, `readOnlyAuditLogsAndRootDefaultDeny`, `noOpenWildcardAllowReadWriteTrueInFirestoreHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/firebase/scripts/check-firebase.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/firebase` or `.claude/skills/firebase`, run the corresponding `scripts/check-firebase.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/firebase`, `.claude/skills/firebase`, `.windsurf/skills/firebase`, or `skills/firebase`, replace `.agents/skills/firebase` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`firestoreRulesAndConfigReady`, `targetFilesFound`, `rulesVersion2AndVerifiedOrgClaimHelpers`, `hasOnlySchemaAndAffectedKeysDiffGuard`, `readOnlyAuditLogsAndRootDefaultDeny`, `noOpenWildcardAllowReadWriteTrueInFirestoreHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`firestoreRulesAndConfigReady`, `targetFilesFound`, `rulesVersion2AndVerifiedOrgClaimHelpers`, `hasOnlySchemaAndAffectedKeysDiffGuard`, `readOnlyAuditLogsAndRootDefaultDeny`, `noOpenWildcardAllowReadWriteTrueInFirestoreHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `firestoreRulesAndConfigReady`, `targetFilesFound`, `rulesVersion2AndVerifiedOrgClaimHelpers`, `hasOnlySchemaAndAffectedKeysDiffGuard`, `readOnlyAuditLogsAndRootDefaultDeny`, or `noOpenWildcardAllowReadWriteTrueInFirestoreHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved Firebase manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect `firebase.json`, `firebase/firestore.rules`, and `firestore.indexes.json` and start the local Firebase Emulator Suite before modifying rules or document schemas. Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect `firebase.json`, `firebase/firestore.rules`, and `firestore.indexes.json` and start the local Firebase Emulator Suite before modifying rules or document schemas.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/firebase/scripts/check-firebase.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/firebase/scripts/check-firebase.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 
